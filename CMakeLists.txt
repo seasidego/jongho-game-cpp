@@ -12,4 +12,4 @@ set(CMAKE_BUILD_TYPE Debug)
 # 하위 프로젝트 폴더들을 등록
 # add_subdirectory(dominion)
 # add_subdirectory(lifegame)
-add_subdirectory(clashroyale)
+add_subdirectory(CodingGame)

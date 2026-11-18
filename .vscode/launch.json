@@ -6,7 +6,7 @@
             "type": "cppdbg",
             "request": "launch",
             // "program": "${workspaceFolder}/build/dominion/dominion",
-            "program": "${workspaceFolder}/build/clashroyale/clashroyale",
+            "program": "${workspaceFolder}/build/CodingGame/CodingGame",
             "args": [
                 "gtest",
                 // "--gtest_color=yes"
