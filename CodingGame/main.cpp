@@ -5,6 +5,7 @@ int main() {
     Game game;
     InitWindow(800, 600, "CodingGame");
 
+    
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(RAYWHITE);

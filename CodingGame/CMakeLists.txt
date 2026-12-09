@@ -13,7 +13,11 @@ set_target_properties(raylib PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES "${RAYLIB_ROOT}/include"
 )
 
-add_executable(CodingGame main.cpp)
+add_executable(CodingGame
+    main.cpp
+    game.cpp
+    entity.cpp
+)
 target_compile_features(CodingGame PRIVATE cxx_std_20)
 target_link_libraries(CodingGame PRIVATE raylib opengl32 gdi32 winmm)
 
