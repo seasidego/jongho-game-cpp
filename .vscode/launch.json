@@ -2,21 +2,18 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Run Google Tests with Args",
+            "name": "CodingGame (raylib MinGW)",
             "type": "cppdbg",
             "request": "launch",
-            // "program": "${workspaceFolder}/build/dominion/dominion",
-            "program": "${workspaceFolder}/build/CodingGame/CodingGame",
-            "args": [
-                "gtest",
-                // "--gtest_color=yes"
-            ],
+            "program": "${workspaceFolder}/CodingGame/build-mingw/CodingGame.exe",
+            "args": [],
             "stopAtEntry": false,
-            "cwd": "${workspaceFolder}",
+            "cwd": "${workspaceFolder}/CodingGame",
             "environment": [],
-            "externalConsole": false,
-            "MIMode": "lldb",
-            "preLaunchTask": "CMake: Build Project" 
+            "externalConsole": true,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/raylib/w64devkit/bin/gdb.exe",
+            "preLaunchTask": "CMake: Build CodingGame (raylib MinGW)"
         }
     ]
 }

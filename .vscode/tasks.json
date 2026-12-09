@@ -3,16 +3,38 @@
     "tasks": [
         {
             "type": "shell",
-            "label": "CMake: Build Project",
+            "label": "CMake: Configure CodingGame (raylib MinGW)",
+            "command": "cmake",
+            "args": [
+                "--preset",
+                "raylib-mingw"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/CodingGame"
+            },
+            "problemMatcher": []
+        },
+        {
+            "type": "shell",
+            "label": "CMake: Build CodingGame (raylib MinGW)",
             "command": "cmake",
             "args": [
                 "--build",
-                "${workspaceFolder}/build"
+                "--preset",
+                "raylib-mingw"
             ],
+            "options": {
+                "cwd": "${workspaceFolder}/CodingGame"
+            },
+            "dependsOn": [
+                "CMake: Configure CodingGame (raylib MinGW)"
+            ],
+            "dependsOrder": "sequence",
             "group": {
                 "kind": "build",
                 "isDefault": true
-            }
+            },
+            "problemMatcher": []
         }
     ]
 }
