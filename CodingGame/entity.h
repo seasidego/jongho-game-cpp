@@ -8,7 +8,7 @@ public:
     float h_ = 0;
     
     Body() : id_(idCounter_++) {}
-    
+
     const int id_ = 0;
 private:
     inline static int idCounter_ = 0;
@@ -32,7 +32,7 @@ public:
         body_.y_ = 50;
         body_.w_ = 50;
         body_.h_ = 50;
-        speed_ = 0.1f;
+        speed_ = 50;
     }
 
     void move();
