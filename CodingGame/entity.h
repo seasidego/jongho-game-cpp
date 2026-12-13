@@ -1,4 +1,6 @@
 #pragma once
+#include "raylib.h"
+#include <cmath>
 
 class Body {
 public:    
@@ -6,8 +8,22 @@ public:
     float y_ = 0;
     float w_ = 0;
     float h_ = 0;
+    Color color_ = BLUE;
+    mutable float distanceToPlayer_ = 0.0f;
     
-    Body() : id_(idCounter_++) {}
+    Body(Color color) : color_(color), id_(idCounter_++) {}
+
+    void calculateDistanceToPlayer(const Body& player) const {
+        const float dx = (x_ + w_ / 2.0f) - (player.x_ + player.w_ / 2.0f);
+        const float dy = (y_ + h_ / 2.0f) - (player.y_ + player.h_ / 2.0f);
+        distanceToPlayer_ = std::sqrt(dx * dx + dy * dy);
+    }
+
+    bool operator<(const Body& other) const {
+        return distanceToPlayer_ < other.distanceToPlayer_;
+    }
+
+    bool pushed(const Body& other, int lastPushed);
 
     const int id_ = 0;
 private:
@@ -17,8 +33,10 @@ private:
 
 // 게임 모든 엔티티(플레이어, 박스 등)의 패런트 클래스
 class Entity {
-public:     
+public:
+    Entity(Color color) : body_(color) {}
     void draw() const;
+    Body& getBody() { return body_; }
     const Body& getBody() const { return body_; }
 protected:
     Body body_;
@@ -27,7 +45,7 @@ protected:
 // 유저가 움직일수 있는 엔티티
 class Player : public Entity {
 public:
-    Player() {
+    Player(Color color) : Entity(color) {
         body_.x_ = 50;
         body_.y_ = 50;
         body_.w_ = 50;
@@ -36,6 +54,7 @@ public:
     }
 
     void move();
+    int lastPushed_ = 0;
 private:
     float speed_ = 0;
 };
@@ -43,14 +62,10 @@ private:
 // 플레이어가 밀수 있는 엔티티
 class Box : public Entity {
 public:
-    Box(int x, int y, int w, int h) {
+    Box(int x, int y, int w, int h, Color color) : Entity(color) {
         body_.x_ = x;
         body_.y_ = y;
         body_.w_ = w;
         body_.h_ = h;
     }
-    
-    void pushed(const Body& body);
-private:
-    
 };

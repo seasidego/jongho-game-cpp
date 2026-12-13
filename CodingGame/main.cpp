@@ -5,9 +5,11 @@ int main() {
     Game game;
     InitWindow(800, 600, "CodingGame");
 
-    game.addBox(Box(200, 200, 50, 50));
-    game.addBox(Box(400, 300, 50, 50));
+    game.addBox(Box(200, 200, 50, 50, RED));
+    game.addBox(Box(400, 300, 50, 50, GREEN));
+    game.addBox(Box(100, 100, 50, 50, BLACK));
     
+
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -15,7 +17,7 @@ int main() {
         game.getPlayer().move();
         game.getPlayer().draw();
         game.drawBoxes();
-        game.pushBoxes(game.getBodies());
+        game.pushBoxes();
         EndDrawing();
     }
 

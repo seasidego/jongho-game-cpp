@@ -1,5 +1,7 @@
 #include "game.h"
 #include "raylib.h"
+#include <algorithm>
+#include <iostream>
 
 void Game::addBox(const Box& box) {
     boxs_.push_back(box);
@@ -11,25 +13,56 @@ void Game::drawBoxes() const {
     }
 }
 
-void Game::pushBoxes(const std::vector<const Body*>& bodies) {
-    for (auto& box : boxs_) {
-        for (const auto body : bodies) {
+void Game::pushBoxes() {
+    std::vector<Body*> bodies = getBodies();
+    // std::cout << "____________________________" << std::endl;
+    for (Body* box : bodies) {
+        for (const Body* body : bodies) {
             if (body == nullptr) {
                 continue;
             }
-            if (box.getBody().id_ == body->id_) {
+            // because player is the first element that added to the vector
+            if (box->id_ == 0) {
                 continue;
             }
-            box.pushed(*body);
+            if (box->id_ == body->id_) {
+                continue;
+            }
+            if (box->pushed(*body, player_.lastPushed_)) {
+                break;
+            }
         }
     }
 }
 
-std::vector<const Body*> Game::getBodies() const {
-    std::vector<const Body*> bodies;
-    bodies.push_back(&player_.getBody());
-    for (const auto& box : boxs_) {
-        bodies.push_back(&box.getBody());
+std::vector<Body*> Game::getBodies() {
+    std::vector<Body*> bodies;
+    Body& playerBody = player_.getBody();
+
+    for (auto& box : boxs_) {
+        Body& boxBody = box.getBody();
+        boxBody.calculateDistanceToPlayer(playerBody);
+        bodies.push_back(&boxBody);
     }
+    playerBody.calculateDistanceToPlayer(playerBody);
+    bodies.push_back(&playerBody);
+
+    std::sort(bodies.begin(), bodies.end(), [](const Body* lhs, const Body* rhs) {
+        return *lhs < *rhs;
+    });
+    
+    int row = 0;
+    for (const Body* body : bodies) {
+        if (body == nullptr) {
+            continue;
+        }
+        DrawText(
+            TextFormat("ID: %d, Distance: %.2f", body->id_, body->distanceToPlayer_),
+            10,
+            10 + 20 * row++,
+            20,
+            body->color_);
+    }
+
     return bodies;
 }
