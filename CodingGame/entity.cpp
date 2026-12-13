@@ -16,7 +16,7 @@ void Player::move() {
     }
 }
 
-void Entity::draw() {
+void Entity::draw() const {
     DrawRectangle(body_.x_, body_.y_, body_.w_, body_.h_, BLUE);
 }
 

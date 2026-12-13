@@ -1,0 +1,4 @@
+{
+    "cmake.configurePreset": "raylib-mingw",
+    "cmake.buildPreset": "raylib-mingw"
+}

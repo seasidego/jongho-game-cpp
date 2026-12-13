@@ -12,7 +12,7 @@ private:
 // 게임 모든 엔티티(플레이어, 박스 등)의 패런트 클래스
 class Entity {
 public:     
-    void draw();
+    void draw() const;
     const Body& getBody() const { return body_; }
 protected:
     Body body_;
