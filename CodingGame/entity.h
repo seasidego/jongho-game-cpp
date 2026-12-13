@@ -6,7 +6,13 @@ public:
     float y_ = 0;
     float w_ = 0;
     float h_ = 0;
+    
+    Body() : id_(idCounter_++) {}
+    
+    const int id_ = 0;
 private:
+    inline static int idCounter_ = 0;
+    
 };
 
 // 게임 모든 엔티티(플레이어, 박스 등)의 패런트 클래스
@@ -37,11 +43,11 @@ private:
 // 플레이어가 밀수 있는 엔티티
 class Box : public Entity {
 public:
-    Box() {
-        body_.x_ = 100;
-        body_.y_ = 100;
-        body_.w_ = 50;
-        body_.h_ = 50;
+    Box(int x, int y, int w, int h) {
+        body_.x_ = x;
+        body_.y_ = y;
+        body_.w_ = w;
+        body_.h_ = h;
     }
     
     void pushed(const Body& body);

@@ -10,8 +10,9 @@ public:
     std::vector<Box>& getBoxes() { return boxs_; }
     bool isRunning() const { return running; }
     void drawBoxes() const ;
-    void pushBoxes(const std::vector<Body>& body) ;
-    std::vector<Body> getBodies() const ;
+    void pushBoxes(const std::vector<const Body*>& body) ;
+    std::vector<const Body*> getBodies() const ;
+    void addBox(const Box& box) ;
 private:
     Player player_;
     std::vector<Box> boxs_;

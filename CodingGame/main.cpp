@@ -5,6 +5,8 @@ int main() {
     Game game;
     InitWindow(800, 600, "CodingGame");
 
+    game.addBox(Box(200, 200, 100, 100));
+    game.addBox(Box(400, 300, 150, 150));
     
     while (!WindowShouldClose()) {
         BeginDrawing();
