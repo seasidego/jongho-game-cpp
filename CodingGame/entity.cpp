@@ -4,12 +4,14 @@
 #include <iostream>
 
 void Player::move(const std::vector<Body*>& bodies) {
+    // Check collisions at a proposed position without changing the body.
     const auto overlapsAfterMove = [](const Body& moving, float dx, float dy, const Body& other) {
         return moving.x_ + dx < other.x_ + other.w_ &&
                moving.x_ + dx + moving.w_ > other.x_ &&
                moving.y_ + dy < other.y_ + other.h_ &&
                moving.y_ + dy + moving.h_ > other.y_;
     };
+    // Keep the entire body inside the window after moving.
     const auto isWithinScreen = [](const Body& body, float dx, float dy) {
         return body.x_ + dx >= 0 && body.y_ + dy >= 0 &&
                body.x_ + dx + body.w_ <= GetScreenWidth() &&
@@ -20,6 +22,7 @@ void Player::move(const std::vector<Body*>& bodies) {
             return false;
         }
 
+        // Find every body that must move, including any bodies blocking that chain.
         std::vector<Body*> chain;
         for (Body* other : bodies) {
             if (other != nullptr && other != &body_ &&
@@ -45,6 +48,7 @@ void Player::move(const std::vector<Body*>& bodies) {
             }
         }
 
+        // Apply the move only after the whole chain has been checked.
         for (Body* pushed : chain) {
             pushed->x_ += dx;
             pushed->y_ += dy;
