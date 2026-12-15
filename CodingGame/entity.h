@@ -1,6 +1,7 @@
 #pragma once
 #include "raylib.h"
 #include <cmath>
+#include <vector>
 
 class Body {
 public:    
@@ -53,7 +54,7 @@ public:
         speed_ = 50;
     }
 
-    void move();
+    void move(const std::vector<Body*>& bodies);
     int lastPushed_ = 0;
 private:
     float speed_ = 0;

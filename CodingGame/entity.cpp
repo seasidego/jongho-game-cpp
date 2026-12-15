@@ -1,22 +1,69 @@
 #include "entity.h"
 #include "raylib.h"
+#include <algorithm>
 #include <iostream>
 
-void Player::move() {
-    if (IsKeyPressed(KEY_RIGHT)) {
-        body_.x_ += speed_;
+void Player::move(const std::vector<Body*>& bodies) {
+    const auto overlapsAfterMove = [](const Body& moving, float dx, float dy, const Body& other) {
+        return moving.x_ + dx < other.x_ + other.w_ &&
+               moving.x_ + dx + moving.w_ > other.x_ &&
+               moving.y_ + dy < other.y_ + other.h_ &&
+               moving.y_ + dy + moving.h_ > other.y_;
+    };
+    const auto isWithinScreen = [](const Body& body, float dx, float dy) {
+        return body.x_ + dx >= 0 && body.y_ + dy >= 0 &&
+               body.x_ + dx + body.w_ <= GetScreenWidth() &&
+               body.y_ + dy + body.h_ <= GetScreenHeight();
+    };
+    const auto tryMove = [&](float dx, float dy) {
+        if (!isWithinScreen(body_, dx, dy)) {
+            return false;
+        }
+
+        std::vector<Body*> chain;
+        for (Body* other : bodies) {
+            if (other != nullptr && other != &body_ &&
+                overlapsAfterMove(body_, dx, dy, *other)) {
+                chain.push_back(other);
+            }
+        }
+
+        for (std::size_t i = 0; i < chain.size(); ++i) {
+            Body* moving = chain[i];
+            if (!isWithinScreen(*moving, dx, dy)) {
+                return false;
+            }
+
+            for (Body* other : bodies) {
+                if (other == nullptr || other == &body_ || other == moving ||
+                    std::find(chain.begin(), chain.end(), other) != chain.end()) {
+                    continue;
+                }
+                if (overlapsAfterMove(*moving, dx, dy, *other)) {
+                    chain.push_back(other);
+                }
+            }
+        }
+
+        for (Body* pushed : chain) {
+            pushed->x_ += dx;
+            pushed->y_ += dy;
+        }
+        body_.x_ += dx;
+        body_.y_ += dy;
+        return true;
+    };
+
+    if (IsKeyPressed(KEY_RIGHT) && tryMove(speed_, 0)) {
         lastPushed_ = 1;
-    } 
-    if (IsKeyPressed(KEY_LEFT)) {
-        body_.x_ -= speed_;
+    }
+    if (IsKeyPressed(KEY_LEFT) && tryMove(-speed_, 0)) {
         lastPushed_ = 2;
-    } 
-    if (IsKeyPressed(KEY_DOWN)) {
-        body_.y_ += speed_;
+    }
+    if (IsKeyPressed(KEY_DOWN) && tryMove(0, speed_)) {
         lastPushed_ = 3;
-    } 
-    if (IsKeyPressed(KEY_UP)) {
-        body_.y_ -= speed_;
+    }
+    if (IsKeyPressed(KEY_UP) && tryMove(0, -speed_)) {
         lastPushed_ = 4;
     }
 }

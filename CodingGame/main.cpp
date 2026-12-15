@@ -14,7 +14,7 @@ int main() {
         BeginDrawing();
         ClearBackground(RAYWHITE);
         // DrawRectangle(350, 250, 100, 100, BLUE);
-        game.getPlayer().move();
+        game.getPlayer().move(game.getBodies());
         game.getPlayer().draw();
         game.drawBoxes();
         game.pushBoxes();
