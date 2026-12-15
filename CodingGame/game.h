@@ -13,6 +13,9 @@ public:
     void pushBoxes() ;
     std::vector<Body*> getBodies();
     void addBox(const Box& box) ;
+
+    int screenWidth_ = 1200;
+    int screenHeight_ = 600;
 private:
     Player player_{BLUE};
     std::vector<Box> boxs_;

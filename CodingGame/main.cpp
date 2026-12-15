@@ -3,12 +3,12 @@
 
 int main() {
     Game game;
-    InitWindow(800, 600, "CodingGame");
+    InitWindow(game.screenWidth_, game.screenHeight_, "CodingGame");
 
-    game.addBox(Box(200, 200, 50, 50, RED));
-    game.addBox(Box(400, 300, 50, 50, GREEN));
-    game.addBox(Box(100, 100, 50, 50, BLACK));
-    
+    game.addBox(Box(200, 200, 50, 50, RED, true));
+    game.addBox(Box(400, 300, 50, 50, GREEN, true));
+    game.addBox(Box(100, 100, 50, 50, PURPLE, true));
+    game.addBox(Box(500, 500, 50, 50, BLACK, false));
 
     while (!WindowShouldClose()) {
         BeginDrawing();

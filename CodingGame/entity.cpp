@@ -13,6 +13,7 @@ void Player::move(const std::vector<Body*>& bodies) {
     };
     // Keep the entire body inside the window after moving.
     const auto isWithinScreen = [](const Body& body, float dx, float dy) {
+        //get screen width and height from raylib
         return body.x_ + dx >= 0 && body.y_ + dy >= 0 &&
                body.x_ + dx + body.w_ <= GetScreenWidth() &&
                body.y_ + dy + body.h_ <= GetScreenHeight();
@@ -27,6 +28,9 @@ void Player::move(const std::vector<Body*>& bodies) {
         for (Body* other : bodies) {
             if (other != nullptr && other != &body_ &&
                 overlapsAfterMove(body_, dx, dy, *other)) {
+                if (!other->canBePushed_) {
+                    return false;
+                }
                 chain.push_back(other);
             }
         }
@@ -43,6 +47,9 @@ void Player::move(const std::vector<Body*>& bodies) {
                     continue;
                 }
                 if (overlapsAfterMove(*moving, dx, dy, *other)) {
+                    if (!other->canBePushed_) {
+                        return false;
+                    }
                     chain.push_back(other);
                 }
             }
