@@ -2,6 +2,7 @@
 #include "raylib.h"
 #include <algorithm>
 #include <iostream>
+#include <string>
 
 void Game::addBox(const Box& box) {
     boxs_.push_back(box);
@@ -10,6 +11,12 @@ void Game::addBox(const Box& box) {
 void Game::drawBoxes() const {
     for (const auto& box : boxs_) {
         box.draw();
+    }
+}
+
+void Game::drawTexts() const {
+    for (const auto& box : boxs_) {
+        box.drawText();
     }
 }
 
@@ -87,17 +94,70 @@ std::vector<Body*> Game::getBodiesCanBePushed() {
     });
     
     int row = 0;
-    for (const Body* body : bodies) {
-        if (body == nullptr) {
-            continue;
-        }
-        DrawText(
-            TextFormat("ID: %d, Distance: %.2f", body->id_, body->distanceToPlayer_),
-            10,
-            10 + 20 * row++,
-            20,
-            body->color_);
-    }
+    // for (const Body* body : bodies) {
+    //     if (body == nullptr) {
+    //         continue;
+    //     }
+    //     DrawText(
+    //         TextFormat("ID: %d, Distance: %.2f", body->id_, body->distanceToPlayer_),
+    //         10,
+    //         10 + 20 * row++,
+    //         20,
+    //         body->color_);
+    // }
 
     return bodies;
+}
+
+const std::vector<Box*> Game::getBoxies() {
+    std::vector<Box*> boxies;
+    for (auto& box : boxs_) {
+        boxies.push_back(&box);
+    }
+    return boxies;
+}
+
+void Game::checkEvents() {
+    for (auto& box : boxs_) {
+        if (box.checkEvent(getBoxies()) == EventType::NEQFive) {
+            if (valueBeforeChange_ != 5) {
+                value_ = 5;
+                deletePrinted();
+            }
+        }
+        else if (box.checkEvent(getBoxies()) == EventType::NIsNotFive) {
+            if (valueBeforeChange_ != 0) {
+                value_ = 0;
+                deletePrinted();
+                valueBeforeChange_ = 0;
+            }
+        }
+    }
+}
+
+void Game::changeValueDisplay() {
+    for (auto& box : boxs_) {
+        if (box.getBoxType() == BoxType::DisplayValue) {
+            box.getBody().changeText(std::to_string(value_));
+        }
+    }
+}
+
+void Game::stageEffects() {
+    if (value_ == 5 && valueBeforeChange_ != 5) {
+        for (auto& box : boxs_) {
+            if (box.getBoxType() == BoxType::Printer) {
+                auto body = box.getBody();
+                addBox(Box(body.x_ + 50, body.y_, 50, 50, GRAY, BodyType::CanBePushed, "N", 30, BLACK, BoxType::Printed));
+                valueBeforeChange_ = 5;
+            }
+        }
+    }
+}
+
+void Game::deletePrinted() {
+    std::vector<int> willBeDeleted = {};
+    std::erase_if(boxs_, [](const Box& box) {
+        return box.getBoxType() == BoxType::Printed;
+    });
 }

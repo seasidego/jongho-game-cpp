@@ -21,28 +21,62 @@ void Player::move(const std::vector<Body*>& bodies) {
     };
 
     const auto tryMove = [&](float dx, float dy) {
-        if (!isWithinScreen(body_, dx, dy)) {
-            return false;
-        }
-
+        bool foundNext = true;
         // Find every body that must move, including any bodies blocking that chain.
         std::vector<Body*> chain;
-        for (Body* other : bodies) {
-            // 상자가 null이 아니고, 플레이어가 아니고, 움직였을떄 겹치는 경우 {
-            if (other->bodyType_ == BodyType::CanGoThrough) {
-                continue;
-            }
-            if (other != nullptr && other != &body_ && overlapsAfterMove(body_, dx, dy, *other)) {
-                if (other->bodyType_ != BodyType::CanBePushed) {
+        chain.push_back(&getBody());
+        // for (Body* other : bodies) {
+        //     if (other != nullptr) {
+        //         return false;
+        //     }
+        //     // 상자가 null이 아니고, 플레이어가 아니고, 움직였을떄 겹치는 경우 {
+        //     if (other->bodyType_ == BodyType::CanGoThrough) {
+        //         continue;
+        //     }
+        //     if (other != &body_ && overlapsAfterMove(body_, dx, dy, *other)) {
+        //         if (other->bodyType_ != BodyType::CanBePushed) {
+        //             return false;
+        //         }
+        //         chain.push_back(other);
+        //     }
+        // }
+
+        while (foundNext && !chain.empty()) {
+            foundNext = false;
+            Body* currentLast = chain.back();
+            for (Body* other : bodies) {
+                if (other == nullptr) { 
                     return false;
                 }
-                chain.push_back(other);
+                // 상자가 null이 아니고, 플레이어가 아니고, 움직였을떄 겹치는 경우 {
+                if (other->bodyType_ == BodyType::CanGoThrough) {
+                    continue;
+                }
+                if (other != currentLast) {
+                    if (overlapsAfterMove(*currentLast, dx, dy, *other)) {
+                        if (other->bodyType_ == BodyType::CannotBePushed) {
+                            return false;
+                        }
+                        chain.push_back(other);
+                        foundNext = true;
+                    }
+                } 
             }
         }
-
+   
+        auto lastBody = chain.back();
+        if (!isWithinScreen(*lastBody, dx, dy)) {
+            return false;
+        }
+        for (Body* other : bodies) {
+            if (overlapsAfterMove(*lastBody, dx, dy, *other) && other->bodyType_ == BodyType::CannotBePushed) {
+                return false;
+            }
+        }
+        std::cout << "yes" << std::endl; 
         return true;
     };
-
+ 
     if (IsKeyPressed(KEY_RIGHT) && tryMove(speed_, 0)) {
         lastPushed_ = 1;
         body_.x_ += speed_;
@@ -65,10 +99,22 @@ void Entity::draw() const {
     DrawRectangle(body_.x_, body_.y_, body_.w_, body_.h_, body_.color_);
 }
 
+void Entity::drawText() const {
+    if (!body_.text_.empty()) {
+        int textWidth = MeasureText(body_.text_.c_str(), body_.fontSize_);
+        
+        // 사각형의 가로/세로 중앙 좌표 계산 (멤버 변수명 w_, h_ 기준)
+        int textX = body_.x_ + (body_.w_ - textWidth) / 2;
+        int textY = body_.y_ + (body_.h_ - body_.fontSize_) / 2;
+
+        DrawText(body_.text_.c_str(), textX, textY, body_.fontSize_, body_.textColor_);
+    }
+}
+
 bool Body::pushed(const Body& other, int lastPushed) {
     if (other.x_ + other.w_ > x_ && other.x_ < x_ + w_ &&
         other.y_ + other.h_ > y_ && other.y_ < y_ + h_) {
-        std::cout << "Pushed: " << id_ << " by " << other.id_ << std::endl;
+        // std::cout << "Pushed: " << id_ << " by " << other.id_ << std::endl;
         if (lastPushed == 1) {
             x_ += other.w_;
         }
@@ -96,4 +142,65 @@ bool Body::pushed(const Body& other, int lastPushed) {
         // }
     }
     return false;
+}
+
+EventType Box::checkEvent(const std::vector<Box*>& boxies) const {
+    const auto overlapsAfterMove = [this](float dx, float dy, const Body& other) {
+        return body_.x_ + dx < other.x_ + other.w_ &&
+               body_.x_ + dx + body_.w_ > other.x_ &&
+               body_.y_ + dy < other.y_ + other.h_ &&
+               body_.y_ + dy + body_.h_ > other.y_;
+    };
+    
+    if (boxType_ != BoxType::Assignment) {
+        return EventType::None;
+    }
+
+    int complitionMax = 0;
+    int complitionValue = 0;
+    EventType event = EventType::None;
+    
+    switch (boxType_) {
+        case BoxType::Assignment:
+            complitionMax = 2;
+            event = EventType::NEQFive;
+            break;
+    }
+
+    for (const auto& box : boxies) {
+        if (overlapsAfterMove(50, 0, box->getBody())) {
+            if (box->boxType_ == BoxType::Number) {
+                if (boxType_ == BoxType::Assignment) {
+                    complitionValue++;            
+                }
+            }
+        }
+        if (overlapsAfterMove(-50, 0, box->getBody())) {
+            if (box->boxType_ == BoxType::Value) {
+                if (boxType_ == BoxType::Assignment) {
+                    complitionValue++;   
+                }
+            }
+        }
+    }
+    // std::cout << complitionValue;
+    if (complitionMax == complitionValue) {
+        return event;
+    }
+
+    switch (boxType_) {
+        case BoxType::Assignment:
+            return EventType::NIsNotFive;
+        default :
+            return EventType::None;
+    }
+
+}
+
+void Body::changeText(const std::string& text) {
+    text_ = text;
+}
+
+const BoxType& Box::getBoxType() const {
+    return boxType_;
 }
