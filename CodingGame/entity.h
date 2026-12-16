@@ -3,6 +3,12 @@
 #include <cmath>
 #include <vector>
 
+enum class BodyType {
+    CanBePushed,
+    CannotBePushed,
+    CanGoThrough
+};
+
 class Body {
 public:    
     float x_ = 0;
@@ -11,9 +17,9 @@ public:
     float h_ = 0;
     Color color_ = BLUE;
     mutable float distanceToPlayer_ = 0.0f;
-    const bool canBePushed_ = false;
+    const BodyType bodyType_ = BodyType::CannotBePushed;
     
-    Body(Color color, bool canBePushed) : color_(color), id_(idCounter_++), canBePushed_(canBePushed) {}
+    Body(Color color, BodyType bodyType) : color_(color), id_(idCounter_++), bodyType_(bodyType) {}
 
     void calculateDistanceToPlayer(const Body& player) const {
         const float dx = (x_ + w_ / 2.0f) - (player.x_ + player.w_ / 2.0f);
@@ -36,7 +42,7 @@ private:
 // 게임 모든 엔티티(플레이어, 박스 등)의 패런트 클래스
 class Entity {
 public:
-    Entity(Color color, bool canBePushed) : body_(color, canBePushed) {}
+    Entity(Color color, BodyType bodyType) : body_(color, bodyType) {}
     void draw() const;
     Body& getBody() { return body_; }
     const Body& getBody() const { return body_; }
@@ -47,7 +53,7 @@ protected:
 // 유저가 움직일수 있는 엔티티
 class Player : public Entity {
 public:
-    Player(Color color) : Entity(color, true) {
+    Player(Color color) : Entity(color, BodyType::CanBePushed) {
         body_.x_ = 50;
         body_.y_ = 50;
         body_.w_ = 50;
@@ -64,7 +70,7 @@ private:
 // 플레이어가 밀수 있는 엔티티
 class Box : public Entity {
 public:
-    Box(int x, int y, int w, int h, Color color, bool canBePushed) : Entity(color, canBePushed) {
+    Box(int x, int y, int w, int h, Color color, BodyType bodyType) : Entity(color, bodyType) {
         body_.x_ = x;
         body_.y_ = y;
         body_.w_ = w;

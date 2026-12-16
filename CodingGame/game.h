@@ -11,7 +11,8 @@ public:
     bool isRunning() const { return running; }
     void drawBoxes() const ;
     void pushBoxes() ;
-    std::vector<Body*> getBodies();
+    const std::vector<Body*> getBodies();
+    std::vector<Body*> getBodiesCanBePushed() ;
     void addBox(const Box& box) ;
 
     int screenWidth_ = 1200;
