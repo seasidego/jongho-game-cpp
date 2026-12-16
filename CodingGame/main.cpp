@@ -24,6 +24,9 @@ int main() {
 
     game.addBox(Box(1000, 300, 50, 50, GRAY, BodyType::CannotBePushed, "->", 30, BLACK, BoxType::Printer));
 
+    game.addKey(Box(800, 100, 50, 50, YELLOW, BodyType::CanGoThrough, "K", 30, BLACK, BoxType::Key));
+    game.addBox(Box(1100, 500, 50, 50, BLACK, BodyType::CannotBePushed, "D", 30, WHITE, BoxType::Door));
+
     for (int i = 0; i < 11; ++i) {
         game.addBox(Box(500, 50 * i, 50, 50, BLACK, BodyType::CannotBePushed, "", 20, BLACK));
     }
@@ -33,6 +36,7 @@ int main() {
         ClearBackground(RAYWHITE);
         // DrawRectangle(350, 250, 100, 100, BLUE);
         game.getPlayer().move(game.getBodies());
+        game.drawKeys();
         game.drawBoxes();
         game.drawTexts();
         game.pushBoxes();
@@ -40,6 +44,7 @@ int main() {
         game.checkEvents();
         game.changeValueDisplay();
         game.stageEffects();
+        game.openTheDoor();
         EndDrawing();
     }
 

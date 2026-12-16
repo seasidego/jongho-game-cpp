@@ -3,14 +3,15 @@
 #include <algorithm>
 #include <iostream>
 
+bool isOverlap(const Body& body, float dx, float dy, const Body& other) {
+    return body.x_ + dx < other.x_ + other.w_ &&
+    body.x_ + dx + body.w_ > other.x_ &&
+    body.y_ + dy < other.y_ + other.h_ &&
+    body.y_ + dy + body.h_ > other.y_;
+}
+
 void Player::move(const std::vector<Body*>& bodies) {
     // Check collisions at a proposed position without changing the body.
-    const auto overlapsAfterMove = [](const Body& moving, float dx, float dy, const Body& other) {
-        return moving.x_ + dx < other.x_ + other.w_ &&
-               moving.x_ + dx + moving.w_ > other.x_ &&
-               moving.y_ + dy < other.y_ + other.h_ &&
-               moving.y_ + dy + moving.h_ > other.y_;
-    };
 
     // Keep the entire body inside the window after moving.
     const auto isWithinScreen = [](const Body& body, float dx, float dy) {
@@ -53,7 +54,7 @@ void Player::move(const std::vector<Body*>& bodies) {
                     continue;
                 }
                 if (other != currentLast) {
-                    if (overlapsAfterMove(*currentLast, dx, dy, *other)) {
+                    if (isOverlap(*currentLast, dx, dy, *other)) {
                         if (other->bodyType_ == BodyType::CannotBePushed) {
                             return false;
                         }
@@ -69,11 +70,10 @@ void Player::move(const std::vector<Body*>& bodies) {
             return false;
         }
         for (Body* other : bodies) {
-            if (overlapsAfterMove(*lastBody, dx, dy, *other) && other->bodyType_ == BodyType::CannotBePushed) {
+            if (isOverlap(*lastBody, dx, dy, *other) && other->bodyType_ == BodyType::CannotBePushed) {
                 return false;
             }
         }
-        std::cout << "yes" << std::endl; 
         return true;
     };
  
@@ -168,20 +168,21 @@ EventType Box::checkEvent(const std::vector<Box*>& boxies) const {
     }
 
     for (const auto& box : boxies) {
-        if (overlapsAfterMove(50, 0, box->getBody())) {
+        if (overlapsAfterMove(50, 0, box->getBody()) || overlapsAfterMove(0, 50, box->getBody())) {
             if (box->boxType_ == BoxType::Number) {
                 if (boxType_ == BoxType::Assignment) {
                     complitionValue++;            
                 }
             }
         }
-        if (overlapsAfterMove(-50, 0, box->getBody())) {
+        if (overlapsAfterMove(-50, 0, box->getBody()) || overlapsAfterMove(0, -50, box->getBody())) {
             if (box->boxType_ == BoxType::Value) {
                 if (boxType_ == BoxType::Assignment) {
                     complitionValue++;   
                 }
             }
         }
+
     }
     // std::cout << complitionValue;
     if (complitionMax == complitionValue) {

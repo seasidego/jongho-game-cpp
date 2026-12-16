@@ -48,6 +48,8 @@ private:
     
 };
 
+bool isOverlap(const Body& body, float dx, float dy, const Body& other);
+
 // 게임 모든 엔티티(플레이어, 박스 등)의 패런트 클래스
 class Entity {
 public:
@@ -92,7 +94,9 @@ enum class BoxType {
     Number,
     DisplayValue,
     Printer,
-    Printed
+    Printed,
+    Key,
+    Door
 };
 
 // 플레이어가 밀수 있는 엔티티

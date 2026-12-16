@@ -1,4 +1,5 @@
 #include "game.h"
+#include "entity.h"
 #include "raylib.h"
 #include <algorithm>
 #include <iostream>
@@ -8,15 +9,28 @@ void Game::addBox(const Box& box) {
     boxs_.push_back(box);
 }
 
+void Game::addKey(const Box& key) {
+    keys_.push_back(key);
+}
+
 void Game::drawBoxes() const {
     for (const auto& box : boxs_) {
         box.draw();
     }
 }
 
+void Game::drawKeys() const {
+    for (const auto& key : keys_) {
+        key.draw();
+    }
+}
+
 void Game::drawTexts() const {
     for (const auto& box : boxs_) {
         box.drawText();
+    }
+    for (const auto& key : keys_) {
+        key.drawText();
     }
 }
 
@@ -160,4 +174,26 @@ void Game::deletePrinted() {
     std::erase_if(boxs_, [](const Box& box) {
         return box.getBoxType() == BoxType::Printed;
     });
+}
+
+bool Game::isKeyActive() {
+    int active = 0;
+    for (const auto& key : keys_) {
+        for (const auto& box : boxs_) {
+            if (isOverlap(key.getBody(), 0, 0, box.getBody())) {
+                active += 1;
+                break;
+            }
+        }
+    }
+    if (keyActive_ == active) {
+        return true;
+    }
+    return false;
+}
+
+void Game::openTheDoor() {
+    if (isKeyActive()) {
+        std::cout << "open the door" << std::endl;
+    }
 }
