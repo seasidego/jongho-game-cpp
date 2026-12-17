@@ -19,12 +19,16 @@ public:
     std::vector<Body*> getBodiesCanBePushed() ;
     void addBox(const Box& box) ;
     void addKey(const Box& box) ;
+    void addDoor(const Box& box);
     void changeValueDisplay();
     void stageEffects();
     void deletePrinted();
+    void deleteAll();
     bool isKeyActive();
     void openTheDoor();
     void drawKeys() const;
+    void drawDoors() const;
+    void changeStage();
 
     int screenWidth_ = 1200;
     int screenHeight_ = 600;
@@ -33,7 +37,10 @@ private:
     Player player_{BLUE};
     std::vector<Box> boxs_;
     std::vector<Box> keys_;
+    std::vector<Box> doors_;
     bool running = true;
     int valueBeforeChange_ = 0;
     int keyActive_ = 1;
+    int stage_ = 1;
+    bool isStageChanged_ = false;
 };

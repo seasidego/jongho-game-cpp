@@ -84,7 +84,8 @@ private:
 enum class EventType {
     None,
     NEQFive,
-    NIsNotFive
+    NIsNotFive,
+    LoopFiveTime
 };
 
 enum class BoxType {
@@ -96,7 +97,13 @@ enum class BoxType {
     Printer,
     Printed,
     Key,
-    Door
+    Door,
+    For,
+    i,
+    In,
+    Range,
+    Five,
+    Plus
 };
 
 // 플레이어가 밀수 있는 엔티티

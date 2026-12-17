@@ -13,6 +13,10 @@ void Game::addKey(const Box& key) {
     keys_.push_back(key);
 }
 
+void Game::addDoor(const Box& door) {
+    doors_.push_back(door);
+}
+
 void Game::drawBoxes() const {
     for (const auto& box : boxs_) {
         box.draw();
@@ -22,6 +26,12 @@ void Game::drawBoxes() const {
 void Game::drawKeys() const {
     for (const auto& key : keys_) {
         key.draw();
+    }
+}
+
+void Game::drawDoors() const {
+    for (const auto& door : doors_) {
+        door.draw();
     }
 }
 
@@ -133,7 +143,7 @@ const std::vector<Box*> Game::getBoxies() {
 
 void Game::checkEvents() {
     for (auto& box : boxs_) {
-        if (box.checkEvent(getBoxies()) == EventType::NEQFive) {
+        if (box.checkEvent(getBoxies()) == EventType::NEQFive || box.checkEvent(getBoxies()) == EventType::LoopFiveTime) {
             if (valueBeforeChange_ != 5) {
                 value_ = 5;
                 deletePrinted();
@@ -158,15 +168,29 @@ void Game::changeValueDisplay() {
 }
 
 void Game::stageEffects() {
-    if (value_ == 5 && valueBeforeChange_ != 5) {
-        for (auto& box : boxs_) {
-            if (box.getBoxType() == BoxType::Printer) {
-                auto body = box.getBody();
-                addBox(Box(body.x_ + 50, body.y_, 50, 50, GRAY, BodyType::CanBePushed, "N", 30, BLACK, BoxType::Printed));
-                valueBeforeChange_ = 5;
+    if (stage_ == 1) {
+        if (value_ == 5 && valueBeforeChange_ != 5) {
+            for (auto& box : boxs_) {
+                if (box.getBoxType() == BoxType::Printer) {
+                    auto body = box.getBody();
+                    addBox(Box(body.x_ + 50, body.y_, 50, 50, GRAY, BodyType::CanBePushed, "N", 30, BLACK, BoxType::Printed));
+                    valueBeforeChange_ = 5;
+                }
             }
         }
     }
+    else {
+        if (value_ == 5 && valueBeforeChange_ != 5) {
+            for (auto& box : boxs_) {
+                if (box.getBoxType() == BoxType::Printer) {
+                    auto body = box.getBody();
+                    addBox(Box(body.x_ + 50, body.y_, 50, 50, GRAY, BodyType::CanBePushed, "N", 30, BLACK, BoxType::Printed));
+                }
+            }
+            valueBeforeChange_ = 5;
+        }
+    }
+    
 }
 
 void Game::deletePrinted() {
@@ -174,6 +198,12 @@ void Game::deletePrinted() {
     std::erase_if(boxs_, [](const Box& box) {
         return box.getBoxType() == BoxType::Printed;
     });
+}
+
+void Game::deleteAll() {
+    boxs_.clear();
+    keys_.clear();
+    doors_.clear();
 }
 
 bool Game::isKeyActive() {
@@ -194,6 +224,96 @@ bool Game::isKeyActive() {
 
 void Game::openTheDoor() {
     if (isKeyActive()) {
-        std::cout << "open the door" << std::endl;
+        for (auto& door : doors_) {
+            door.getBody().color_ = YELLOW;
+            if (isOverlap(door.getBody(), 0, 0, player_.getBody())) {
+                stage_ = 2;
+                isStageChanged_ = false;
+                std::cout << stage_ << std::endl;
+            }
+        }
+    } else {
+        for (auto& door : doors_) {
+            door.getBody().color_ = BLACK;
+        }
     }
 }
+
+void Game::changeStage() {
+    if (isStageChanged_ == false) {
+        if (stage_ == 1) {
+            addBox(Box(0, 0, 50, 50, BLACK, BodyType::CannotBePushed, "n", 30, WHITE));
+            addBox(Box(50, 0, 50, 50, BLACK, BodyType::CannotBePushed, "=", 30, WHITE));
+            addBox(Box(100, 0, 50, 50, BLACK, BodyType::CannotBePushed, "0", 30, WHITE, BoxType::DisplayValue));
+            addBox(Box(150, 0, 400, 50, BLACK, BodyType::CannotBePushed, " ", 30, WHITE));
+
+            addBox(Box(0, 50, 50, 50, GRAY, BodyType::CannotBePushed, "if", 30, BLACK));
+            addBox(Box(50, 50, 50, 50, GRAY, BodyType::CannotBePushed, "n", 30, BLACK));
+            addBox(Box(100, 50, 50, 50, GRAY, BodyType::CannotBePushed, "==", 30, BLACK));
+            addBox(Box(150, 50, 50, 50, GRAY, BodyType::CannotBePushed, "5", 30, BLACK));
+            addBox(Box(200, 50, 50, 50, GRAY, BodyType::CannotBePushed, ":", 30, BLACK));
+            addBox(Box(250, 50, 50, 50, GRAY, BodyType::CannotBePushed, "print", 20, BLACK));
+            addBox(Box(300, 50, 50, 50, GRAY, BodyType::CannotBePushed, "n", 30, BLACK));
+
+            addBox(Box(300, 300, 50, 50, GRAY, BodyType::CanBePushed, "n", 30, BLACK, BoxType::Value));
+            addBox(Box(200, 200, 50, 50, GRAY, BodyType::CanBePushed, "=", 30, BLACK, BoxType::Assignment));
+            addBox(Box(400, 300, 50, 50, GRAY, BodyType::CanBePushed, "5", 30, BLACK, BoxType::Number));
+
+            addBox(Box(1000, 300, 50, 50, GRAY, BodyType::CannotBePushed, "->", 30, BLACK, BoxType::Printer));
+
+            addKey(Box(800, 100, 50, 50, YELLOW, BodyType::CanGoThrough, "K", 30, BLACK, BoxType::Key));
+            addDoor(Box(1100, 500, 50, 50, BLACK, BodyType::CanGoThrough, "D", 30, WHITE, BoxType::Door));
+
+            for (int i = 0; i < 11; ++i) {
+                addBox(Box(500, 50 * i, 50, 50, BLACK, BodyType::CannotBePushed, "", 20, BLACK));
+            }
+            isStageChanged_ = true;
+            keyActive_ = 1;
+        }
+        else {
+            deleteAll();
+            addBox(Box(0, 0, 50, 50, BLACK, BodyType::CannotBePushed, "n", 30, WHITE));
+            addBox(Box(50, 0, 50, 50, BLACK, BodyType::CannotBePushed, "=", 30, WHITE));
+            addBox(Box(100, 0, 50, 50, BLACK, BodyType::CannotBePushed, "0", 30, WHITE, BoxType::DisplayValue));
+            addBox(Box(150, 0, 400, 50, BLACK, BodyType::CannotBePushed, " ", 30, WHITE));
+
+            addBox(Box(0, 50, 50, 50, GRAY, BodyType::CannotBePushed, "if", 30, BLACK));
+            addBox(Box(50, 50, 50, 50, GRAY, BodyType::CannotBePushed, "n", 30, BLACK));
+            addBox(Box(100, 50, 50, 50, GRAY, BodyType::CannotBePushed, "==", 30, BLACK));
+            addBox(Box(150, 50, 50, 50, GRAY, BodyType::CannotBePushed, "1~5", 30, BLACK));
+            addBox(Box(200, 50, 50, 50, GRAY, BodyType::CannotBePushed, ":", 30, BLACK));
+            addBox(Box(250, 50, 50, 50, GRAY, BodyType::CannotBePushed, "print", 20, BLACK));
+            addBox(Box(300, 50, 50, 50, GRAY, BodyType::CannotBePushed, "n", 30, BLACK));
+
+            addBox(Box(250, 250, 50, 50, GRAY, BodyType::CanBePushed, "n", 30, BLACK, BoxType::Value));
+            addBox(Box(300, 250, 50, 50, GRAY, BodyType::CanBePushed, "+=", 30, BLACK, BoxType::Plus));
+            addBox(Box(350, 250, 50, 50, GRAY, BodyType::CanBePushed, "1", 30, BLACK, BoxType::Number));
+            addBox(Box(200, 200, 50, 50, GRAY, BodyType::CanBePushed, "for", 25, BLACK, BoxType::For));
+            addBox(Box(250, 200, 50, 50, GRAY, BodyType::CanBePushed, "i", 30, BLACK, BoxType::i));
+            addBox(Box(300, 200, 50, 50, GRAY, BodyType::CanBePushed, "in", 30, BLACK, BoxType::In));
+            addBox(Box(350, 200, 50, 50, GRAY, BodyType::CanBePushed, "range", 17, BLACK, BoxType::Range));
+            addBox(Box(400, 200, 50, 50, GRAY, BodyType::CanBePushed, "(5)", 20, BLACK, BoxType::Five));
+
+            addBox(Box(1000, 300, 50, 50, GRAY, BodyType::CannotBePushed, "->", 30, BLACK, BoxType::Printer));
+            addBox(Box(1000, 350, 50, 50, GRAY, BodyType::CannotBePushed, "->", 30, BLACK, BoxType::Printer));
+            addBox(Box(900, 400, 50, 50, GRAY, BodyType::CannotBePushed, "->", 30, BLACK, BoxType::Printer));
+            addBox(Box(1000, 450, 50, 50, GRAY, BodyType::CannotBePushed, "->", 30, BLACK, BoxType::Printer));
+            addBox(Box(1000, 250, 50, 50, GRAY, BodyType::CannotBePushed, "->", 30, BLACK, BoxType::Printer));
+
+            addKey(Box(800, 100, 50, 50, YELLOW, BodyType::CanGoThrough, "K", 30, BLACK, BoxType::Key));
+            addKey(Box(850, 100, 50, 50, YELLOW, BodyType::CanGoThrough, "K", 30, BLACK, BoxType::Key));
+            addKey(Box(900, 100, 50, 50, YELLOW, BodyType::CanGoThrough, "K", 30, BLACK, BoxType::Key));
+            addKey(Box(750, 100, 50, 50, YELLOW, BodyType::CanGoThrough, "K", 30, BLACK, BoxType::Key));
+            addKey(Box(700, 100, 50, 50, YELLOW, BodyType::CanGoThrough, "K", 30, BLACK, BoxType::Key));
+
+            addDoor(Box(1100, 500, 50, 50, BLACK, BodyType::CanGoThrough, "D", 30, WHITE, BoxType::Door));
+
+            for (int i = 0; i < 11; ++i) {
+                addBox(Box(500, 50 * i, 50, 50, BLACK, BodyType::CannotBePushed, "", 20, BLACK));
+            }
+            isStageChanged_ = true;
+            keyActive_ = 5;
+        }
+    }
+}
+

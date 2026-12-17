@@ -152,7 +152,7 @@ EventType Box::checkEvent(const std::vector<Box*>& boxies) const {
                body_.y_ + dy + body_.h_ > other.y_;
     };
     
-    if (boxType_ != BoxType::Assignment) {
+    if (boxType_ != BoxType::Assignment && boxType_ != BoxType::For) {
         return EventType::None;
     }
 
@@ -165,32 +165,86 @@ EventType Box::checkEvent(const std::vector<Box*>& boxies) const {
             complitionMax = 2;
             event = EventType::NEQFive;
             break;
+        case BoxType::For :
+            complitionMax = 7;
+            event = EventType::LoopFiveTime;
+            break;
     }
 
     for (const auto& box : boxies) {
-        if (overlapsAfterMove(50, 0, box->getBody()) || overlapsAfterMove(0, 50, box->getBody())) {
+        if (overlapsAfterMove(50, 0, box->getBody()) ) {
             if (box->boxType_ == BoxType::Number) {
                 if (boxType_ == BoxType::Assignment) {
                     complitionValue++;            
                 }
             }
+            if (box->boxType_ == BoxType::i) {
+                if (boxType_ == BoxType::For) {
+                    complitionValue++;   
+                }
+            } 
         }
-        if (overlapsAfterMove(-50, 0, box->getBody()) || overlapsAfterMove(0, -50, box->getBody())) {
+        if (overlapsAfterMove(100, 0, box->getBody()) ) {
+            if (box->boxType_ == BoxType::In) {
+                if (boxType_ == BoxType::For) {
+                    complitionValue++;            
+                }
+            } 
+        }
+        if (overlapsAfterMove(150, 0, box->getBody()) ) {
+            if (box->boxType_ == BoxType::Range) {
+                if (boxType_ == BoxType::For) {
+                    complitionValue++;            
+                }
+            } 
+        }
+         if (overlapsAfterMove(200, 0, box->getBody()) ) {
+            if (box->boxType_ == BoxType::Five) {
+                if (boxType_ == BoxType::For) {
+                    complitionValue++;            
+                }
+            } 
+        }
+        if (overlapsAfterMove(50, 50, box->getBody()) ) {
+            if (box->boxType_ == BoxType::Value) {
+                if (boxType_ == BoxType::For) {
+                    complitionValue++;            
+                }
+            } 
+        }
+        if (overlapsAfterMove(100, 50, box->getBody()) ) {
+            if (box->boxType_ == BoxType::Plus) {
+                if (boxType_ == BoxType::For) {
+                    complitionValue++;
+                }
+            } 
+        }
+        if (overlapsAfterMove(150, 50, box->getBody()) ) {
+            if (box->boxType_ == BoxType::Number) {
+                if (boxType_ == BoxType::For) {
+                    complitionValue++;
+                }
+            } 
+        }
+        if (overlapsAfterMove(-50, 0, box->getBody())) {
             if (box->boxType_ == BoxType::Value) {
                 if (boxType_ == BoxType::Assignment) {
                     complitionValue++;   
                 }
             }
         }
-
     }
+    std::cout << complitionValue;
     // std::cout << complitionValue;
     if (complitionMax == complitionValue) {
+        std::cout << complitionValue;
         return event;
     }
 
     switch (boxType_) {
         case BoxType::Assignment:
+            return EventType::NIsNotFive;
+        case BoxType::For:
             return EventType::NIsNotFive;
         default :
             return EventType::None;
@@ -205,3 +259,4 @@ void Body::changeText(const std::string& text) {
 const BoxType& Box::getBoxType() const {
     return boxType_;
 }
+
