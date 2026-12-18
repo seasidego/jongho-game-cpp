@@ -12,6 +12,7 @@ public:
     bool isRunning() const { return running; }
     void drawBoxes() const ;
     void drawTexts() const ;
+    void drawUI() const;
     void checkEvents();
     void pushBoxes() ;
     const std::vector<Body*> getBodies();
@@ -20,6 +21,7 @@ public:
     void addBox(const Box& box) ;
     void addKey(const Box& box) ;
     void addDoor(const Box& box);
+    void addUI(const Box& box);
     void changeValueDisplay();
     void stageEffects();
     void deletePrinted();
@@ -28,6 +30,7 @@ public:
     void openTheDoor();
     void drawKeys() const;
     void drawDoors() const;
+    void drawUIs() const;
     void changeStage();
 
     int screenWidth_ = 1200;
@@ -38,6 +41,7 @@ private:
     std::vector<Box> boxs_;
     std::vector<Box> keys_;
     std::vector<Box> doors_;
+    std::vector<Box> UIs_;
     bool running = true;
     int valueBeforeChange_ = 0;
     int keyActive_ = 1;

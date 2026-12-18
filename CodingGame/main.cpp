@@ -13,10 +13,11 @@ int main() {
         game.getPlayer().move(game.getBodies());
         game.drawKeys();
         game.drawBoxes();
-        game.drawTexts();
         game.drawDoors();
         game.pushBoxes();
         game.getPlayer().draw();
+        game.drawUIs();
+        game.drawTexts();
         game.checkEvents();
         game.changeValueDisplay();
         game.stageEffects();

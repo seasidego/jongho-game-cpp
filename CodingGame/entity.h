@@ -103,7 +103,8 @@ enum class BoxType {
     In,
     Range,
     Five,
-    Plus
+    Plus,
+    UI
 };
 
 // 플레이어가 밀수 있는 엔티티

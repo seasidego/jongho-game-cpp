@@ -234,10 +234,10 @@ EventType Box::checkEvent(const std::vector<Box*>& boxies) const {
             }
         }
     }
-    std::cout << complitionValue;
+    // std::cout << complitionValue;
     // std::cout << complitionValue;
     if (complitionMax == complitionValue) {
-        std::cout << complitionValue;
+        // std::cout << complitionValue;
         return event;
     }
 

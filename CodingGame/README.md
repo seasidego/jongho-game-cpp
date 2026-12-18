@@ -1,34 +1,49 @@
-# Clash Royale
+# 🧩 코드 퍼즐 탈출 게임
 
-## Navigation
+> **코딩의 원리를 몸으로 부딪히며 배우는 2D 퍼즐 어드벤처 게임**  
+> 주어진 조건문(`if`)과 반복문(`for`)을 이해하고, 코드 블록을 직접 밀어 조합해 퍼즐을 풀어나가는 학습용 게임입니다.
 
-### 🔍 Key Functions
-
-#### 1. `nav()`
-* **Role**: The main entry point invoked by external systems such as unit controllers.
-* **Workflow**:
-  1. Converts pixel-based world coordinates (`currentPos`, `destPos`) into grid-based tile coordinates (`currentTile`, `destTile`).
-  2. Invokes the recursive pathfinding function `navPart()` to compute the optimal tile route.
-  3. Transforms the computed tile paths back into executable pixel coordinates (`toPos()`) before returning the final vector.
-
-#### 2. `navPart()`
-A recursive function that explores all traversable adjacent tiles from the current position to the destination and evaluates the **shortest path**.
-1. **Tracking & Base Case**: 
-   * Appends the `currentTile` to the current path history (`route`).
-   * If `currentTile` matches `destTile`, it indicates successful arrival and returns the accumulated route immediately.
-2. **8-Way Neighbor Scanning**:
-   * Scans 8 neighboring tiles (including diagonals) centered around the current tile.
-   * **Filtering Rules**: A tile is skipped if it fulfills any of the following conditions:
-     * It is the current tile itself (offset `0, 0`).
-     * It has already been visited in the current path history (prevents infinite backtracking loops).
-     * It falls outside the boundaries of the grid map.
-     * It is blocked by an obstacle or non-walkable tile (`!canCross()`).
-3. **Recursive Exploration & Path Selection**:
-   * Recursively triggers `navPart()` for all valid neighboring tiles stored in `needCheckTile`.
-   * Evaluates all successfully reached paths within `allRoute` and extracts the optimal route that features the **minimum vector size** (shortest length).
+![게임 플레이 시연](./gif/school_coding_project.gif)
 
 ---
 
-### ⚠️ Technical Notes & Optimization
-* **Memory Copy Overhead**: The implementation passes `std::vector<Vector2> route` by value through recursion and aggregates all generated paths into `allRoute`. For larger maps, this can trigger significant memory allocations and performance drops.
-* **Future Work**: It is highly recommended to refactor this logic into an **A* Search Algorithm** or **BFS (Breadth-First Search)** for optimized real-time pathfinding as the game scale increases.
+## 💡 기획 의도 및 개발 특징
+
+* **시대적 필요성을 반영한 학습형 게임:** 딱딱한 텍스트 위주의 코딩 교육에서 벗어나, 코드의 실행 결과가 물리적인 오브젝트로 변환되는 과정을 시각적으로 체험하며 프로그래밍 논리를 자연스럽게 익힐 수 있도록 기획했습니다.
+* **AI를 활용한 스마트 디버깅:** 개발 과정에서 코드 작성은 직접 수행하되, 오류 발생 시 **Gemini(제미나이)**를 디버깅 도우미로 활용하여 에러 원인을 빠르게 파악하고 해결하며 개발 효율을 높였습니다.
+
+---
+
+## 🎮 게임 구성 및 플레이 방식
+
+게임 화면은 **좌측(코드 조합 공간)**과 **우측(실행 결과 공간)** 두 영역으로 나뉩니다.
+
+1. **조작 방법:** 방향키(`↑`, `↓`, `←`, `→`)를 이용해 플레이어를 이동하고 코드 블록을 밀어서 배치합니다.
+2. **코드 조합 (좌측 화면):** 화면에 제시된 기본 코드를 보고, 흩어져 있는 코드 블록(`n`, `5`, `=` 등)을 올바른 문법 순서대로 밀어 조합합니다.
+3. **결과 출력 및 기믹 해결 (우측 화면):** 
+   * 조건이 충족되어 `print`가 실행되면, 우측 화면에 **출력된 값만큼의 물리 블록이 생성**됩니다.
+   * 생성된 블록을 밀어 **바닥의 버튼(스위치) 위에 올려두면 닫혀 있던 문이 열리며** 다음 단계로 진행할 수 있습니다.
+
+---
+
+## 🗺️ 스테이지 안내 (총 2단계)
+
+### Stage 1. 조건문(`if`)과 변수 할당
+* **목표:** 제시된 `if` 조건문을 분석하여 변수에 알맞은 값을 저장하고 블록 1개를 출력합니다.
+* **플레이 예시:** 
+  * 화면에 `if n == 5: print n`이 주어지면, `n`, `=`, `5` 블록을 조합해 변수 `n`에 `5`를 할당합니다.
+  * 조건이 참이 되어 우측 화면에 생성된 블록을 버튼 위에 올리면 클리어!
+
+### Stage 2. 반복문(`for`)을 활용한 다중 출력
+* **목표:** `for` 반복문 블록을 문법에 맞게 조합하여 총 5개의 블록을 생성하고, 5개의 버튼을 모두 눌러 탈출합니다.
+* **플레이 예시:** 
+  * 반복문 조건을 완성하면 5개의 블록이 생성되며, 이를 각 버튼에 모두 배치하면 최종 클리어됩니다.
+
+---
+
+## 🛠️ 개발 환경 및 구현 노트 (트러블슈팅)
+
+* **개발 툴:** Visual Studio Code (VS Code)
+* **구현 디테일 및 한계 극복:**
+  * **변수 변화 표현:** 2단계에서 변수 `n`의 값이 1부터 5까지 순차적으로 변하는 연출을 의도했으나, 별도의 타이머 로직 구현 한계로 인해 최종 결과값인 `5`로 즉시 반영되도록 최적화했습니다.
+  * **화면 공간 최적화:** 제한된 맵 크기 내에 조건식을 직관적으로 표시하기 위해, `n == 1`부터 `n == 5`까지의 조건을 `if n == 1~5` 형태로 함축하여 가독성을 높였습니다.
